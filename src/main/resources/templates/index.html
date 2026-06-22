@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Панель управления Loft-Арендой</title>
+</head>
+<body>
+
+<div>
+    <h1>Учет Аренды Настольных Игр</h1>
+
+    <div>
+        <div>
+            <h2>1. Клиенты</h2>
+            <h3>1.1. CRUD Create</h3>
+            <form th:action="@{/clients/add}" th:object="${Client}" method="post">
+                <input type="text" th:field="*{fullName}" placeholder="ФИО Клиента" required />
+                <input type="text" th:field="*{phoneNumber}" placeholder="Номер телефона" required />
+                <input type="text" th:field="*{passportNumber}" placeholder="Паспортные данные" required />
+                <button type="submit">Зарегистрировать клиента</button>
+            </form>
+
+            <h3>1.2. CRUD Read</h3>
+            <table>
+                <tr><th>ID</th><th>ФИО</th><th>Телефон</th></tr>
+                <tr th:each="c : ${clients}">
+                    <td th:text="${c.id}"></td>
+                    <td th:text="${c.fullName}"></td>
+                    <td th:text="${c.phoneNumber}"></td>
+                </tr>
+            </table>
+
+            <h3>1.3. CRUD Update</h3>
+            <form th:action="@{/clients/update}" th:object="${Client}" method="post">
+                <label>Выберите клиента:</label>
+                <select name="clientId" required>
+                    <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.fullName}"></option>
+                </select>
+                <input type="text" th:field="*{fullName}" placeholder="Новое ФИО" required />
+                <input type="text" th:field="*{phoneNumber}" placeholder="Новый телефон" required />
+                <input type="text" th:field="*{passportNumber}" placeholder="Новый паспорт" required />
+
+                <button type="submit" style="background-color: #3498db;">Обновить клиента</button>
+            </form>
+
+            <h3>1.4. CRUD Delete</h3>
+            <form th:action="@{/clients/delete}" method="post">
+                <label>Выберите клиента:</label>
+                <select name="clientId" required>
+                    <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.fullName}"></option>
+                </select>
+                <button type="submit" style="background-color: red;">Удалить клиента</button>
+            </form>
+        </div>
+
+        <hr/>
+
+        <div>
+            <h2>2. Общий каталог игр в лофте</h2>
+            <h3>2.1. CRUD Create</h3>
+            <form th:action="@{/games/add}" th:object="${Game}" method="post">
+                <input type="text" th:field="*{title}" placeholder="Название игры" required />
+                <input type="text" th:field="*{author}" placeholder="Автор" required />
+                <input type="text" th:field="*{complexity}" placeholder="Сложность" required />
+                <input type="number" th:field="*{averagePlayTime}" placeholder="Время игры (мин)" required />
+                <button type="submit">Добавить игру</button>
+            </form>
+
+            <h3>2.2. CRUD Read</h3>
+            <table>
+                <tr><th>ID</th><th>Название игры</th><th>Автор</th><th>Сложность</th><th>Время (мин)</th></tr>
+                <tr th:each="g : ${games}">
+                    <td th:text="${g.id}"></td>
+                    <td th:text="${g.title}" style="font-weight: bold;"></td>
+                    <td th:text="${g.author}"></td>
+                    <td th:text="${g.complexity}"></td>
+                    <td th:text="${g.averagePlayTime}"></td>
+                </tr>
+            </table>
+
+            <h3>2.3. CRUD Update</h3>
+            <form th:action="@{/games/update}" th:object="${Game}" method="post">
+                <label>Выберите игру:</label>
+                <select name="gameId" required>
+                    <option th:each="g : ${games}" th:value="${g.id}" th:text="${g.title}"></option>
+                </select>
+                <input type="text" th:field="*{title}" placeholder="Новое название" required />
+                <input type="text" th:field="*{author}" placeholder="Новый автор" required />
+                <input type="text" th:field="*{complexity}" placeholder="Новая сложность" required />
+                <input type="number" th:field="*{averagePlayTime}" placeholder="Новое время" required />
+                <button type="submit" style="background-color: red;">Обновить игру</button>
+            </form>
+
+            <h3>2.4. CRUD Delete</h3>
+            <form th:action="@{/games/delete}" method="post">
+                <label>Выберите игру:</label>
+                <select name="gameId" required>
+                    <option th:each="g : ${games}" th:value="${g.id}" th:text="${g.title}"></option>
+                </select>
+                <button type="submit" style="background-color: red;">Удалить игру</button>
+            </form>
+        </div>
+
+        <hr/>
+
+        <div>
+            <h2>3. Учет коробок (экземпляров)</h2>
+            <h3>3.1. CRUD Create</h3>
+            <form th:action="@{/boxes/add}" th:object="${GameBox}" method="post">
+                <input type="text" th:field="*{inventoryNumber}" placeholder="Инвентарный номер" required />
+                <input type="text" th:field="*{conditionStatus}" placeholder="Состояние (напр. Новая)" required />
+                <input type="number" step="0.01" th:field="*{pledgeValue}" placeholder="Залоговая стоимость" required />
+                <label>Игра:</label>
+                <select name="gameId" required>
+                    <option th:each="g : ${games}" th:value="${g.id}" th:text="${g.title}"></option>
+                </select>
+                <button type="submit">Добавить коробку</button>
+            </form>
+
+            <h3>3.2. CRUD Read</h3>
+            <table>
+                <tr><th>ID</th><th>Инв. номер</th><th>Игра</th><th>Состояние</th><th>Залог</th><th>Статус</th></tr>
+                <tr th:each="b : ${boxes}">
+                    <td th:text="${b.id}"></td>
+                    <td th:text="${b.inventoryNumber}"></td>
+                    <td th:text="${b.game.title}"></td>
+                    <td th:text="${b.conditionStatus}"></td>
+                    <td th:text="${b.pledgeValue} + 'р'"></td>
+                    <td th:text="${b.isRented ? 'В аренде' : 'Свободна'}"></td>
+                </tr>
+            </table>
+
+            <h3>3.3. CRUD Update</h3>
+            <form th:action="@{/boxes/update}" th:object="${GameBox}" method="post">
+                <label>Выберите коробку:</label>
+                <select name="boxId" required>
+                    <option th:each="b : ${boxes}" th:value="${b.id}" th:text="${b.inventoryNumber + ' - ' + b.game.title}"></option>
+                </select>
+                <input type="text" th:field="*{inventoryNumber}" placeholder="Новый инв. номер" required />
+                <input type="text" th:field="*{conditionStatus}" placeholder="Новое состояние" required />
+                <input type="number" step="0.01" th:field="*{pledgeValue}" placeholder="Новый залог" required />
+                <button type="submit" style="background-color: red;">Обновить коробку</button>
+            </form>
+
+            <h3>3.4. CRUD Delete</h3>
+            <form th:action="@{/boxes/delete}" method="post">
+                <label>Выберите коробку:</label>
+                <select name="boxId" required>
+                    <option th:each="b : ${boxes}" th:value="${b.id}" th:text="${b.inventoryNumber}"></option>
+                </select>
+                <button type="submit" style="background-color: red;">Удалить коробку</button>
+            </form>
+        </div>
+
+        <hr/>
+
+        <div>
+            <h2>4. Оформить выдачу игры</h2>
+
+            <div th:if="${#lists.isEmpty(availableBoxes)}">
+                <p style="color: red; font-weight: bold;">Внимание: Свободные коробки закончились! Выдача невозможна.</p>
+            </div>
+
+            <form th:if="${not #lists.isEmpty(availableBoxes)}" th:action="@{/rent}" method="post">
+                <label>Выберите свободную коробку:</label>
+                <select name="boxId" required>
+                    <option th:each="box : ${availableBoxes}"
+                            th:value="${box.id}"
+                            th:text="${box.game.title + ' [' + box.inventoryNumber + '] - Залог: ' + box.pledgeValue + 'р'}">
+                    </option>
+                </select>
+
+                <label>Выберите клиента:</label>
+                <select name="clientId" required>
+                    <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.fullName}"></option>
+                </select>
+
+                <label>Срок аренды (дней):</label>
+                <input type="number" name="days" value="7" min="1" required />
+
+                <button type="submit" style="background-color: red;">Выдать коробку</button>
+            </form>
+        </div>
+    </div>
+
+    <hr/>
+
+    <div style="margin-bottom: 20px;">
+        <h2>5. Активные аренды</h2>
+        <table th:if="${not #lists.isEmpty(activeRentals)}">
+            <tr>
+                <th>Игра (Инв. номер)</th>
+                <th>Клиент</th>
+                <th>Дата выдачи</th>
+                <th>Ожидаемый возврат</th>
+                <th>Действие при возврате</th>
+            </tr>
+            <tr th:each="r : ${activeRentals}">
+                <td th:text="${r.gameBox.game.title + ' (' + r.gameBox.inventoryNumber + ')'}"></td>
+                <td th:text="${r.client.fullName}"></td>
+                <td th:text="${r.rentDate}"></td>
+                <td th:text="${r.expectedReturnDate}"></td>
+                <td>
+                    <form th:action="@{/return}" method="post" style="display:inline; flex-direction: row; gap: 5px;">
+                        <input type="hidden" name="rentalId" th:value="${r.id}"/>
+                        <select name="condition" style="padding: 4px;">
+                            <option value="Новая">Новая</option>
+                            <option value="Потертая">Потертая</option>
+                            <option value="Не хватает компонентов">Не хватает компонентов</option>
+                            <option value="Уничтожена/Утеряна">Уничтожена/Утеряна</option>
+                        </select>
+                        <button type="submit" style="padding: 4px 10px;">Принять</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+        <p th:if="${#lists.isEmpty(activeRentals)}">На данный момент на руках у клиентов игр нет.</p>
+    </div>
+
+</div>
+</body>
+</html>
